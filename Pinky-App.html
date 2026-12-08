@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پنکی</title>
+<style>
+:root{
+  --pink:#ff4fa3; --pink2:#ff8ac4; --pink-bg:#fff0f7; --ink:#3a1230; --muted:#a06a8c;
+  --me:#ffd6ea; --bot:#ffffff; --card:#ffffff; --shadow:0 6px 20px rgba(255,79,163,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic",system-ui,sans-serif;
+  background:linear-gradient(160deg,#ffe3f1,#fff6fb 55%,#ffe9f4);
+  color:var(--ink);display:flex;flex-direction:column;height:100dvh;overflow:hidden;
+}
+header{
+  display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background:linear-gradient(135deg,var(--pink),var(--pink2));color:#fff;box-shadow:var(--shadow);z-index:5;
+}
+.avatar{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:26px;
+  box-shadow:0 0 0 3px rgba(255,255,255,.5);animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-4deg)}}
+.title{flex:1;line-height:1.5}
+.title b{font-size:20px;display:block}
+.title small{opacity:.9;font-size:12px}
+.iconbtn{background:rgba(255,255,255,.25);border:0;color:#fff;width:40px;height:40px;border-radius:50%;font-size:19px;cursor:pointer}
+.iconbtn:active{transform:scale(.92)}
+#chat{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.row{display:flex;gap:8px;align-items:flex-end;animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+.row.me{flex-direction:row-reverse}
+.bub{max-width:80%;padding:10px 14px;border-radius:20px;line-height:2;font-size:17px;white-space:pre-wrap;word-break:break-word;box-shadow:0 2px 8px rgba(160,60,110,.12)}
+.row.bot .bub{background:var(--bot);border-bottom-right-radius:6px}
+.row.me .bub{background:var(--me);border-bottom-left-radius:6px}
+.row.sys .bub{background:#fff3c9;font-size:14px;margin:0 auto;text-align:center;border-radius:14px}
+.row.sys{justify-content:center}
+.mini{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:16px;flex:none}
+.play{border:0;background:var(--pink-bg);color:var(--pink);border-radius:50%;width:28px;height:28px;font-size:13px;cursor:pointer;margin-inline-start:6px;flex:none;align-self:center}
+.typing{display:inline-flex;gap:5px;padding:6px 2px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--pink2);animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{transform:translateY(-6px);opacity:.5}}
+.bar{display:flex;gap:8px;align-items:flex-end;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border-top:1px solid #ffd0e6}
+textarea{flex:1;resize:none;border:2px solid #ffc3de;border-radius:22px;padding:10px 16px;font:inherit;font-size:17px;line-height:1.8;max-height:120px;outline:none;background:#fff;color:var(--ink)}
+textarea:focus{border-color:var(--pink)}
+.rbtn{width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;font-size:21px;flex:none;display:grid;place-items:center}
+#send{background:linear-gradient(135deg,var(--pink),#ff2d8a);color:#fff;box-shadow:var(--shadow)}
+#send:disabled{opacity:.5}
+#mic{background:var(--pink-bg);color:var(--pink)}
+#mic.on{background:#ff2d55;color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,45,85,.2)}}
+#send svg{transform:scaleX(-1)}
+/* live */
+#live{position:fixed;inset:0;z-index:15;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:linear-gradient(160deg,#ff8ac4,#ff4fa3 55%,#c2185b);color:#fff;text-align:center}
+#live.show{display:flex}
+.orb{width:150px;height:150px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:72px;box-shadow:0 0 0 12px rgba(255,255,255,.25);cursor:pointer}
+.orb.listening{animation:breathe 2s ease-in-out infinite}
+.orb.thinking{animation:wob 1.1s ease-in-out infinite}
+.orb.speaking{animation:talk .45s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.07);box-shadow:0 0 0 22px rgba(255,255,255,.2)}}
+@keyframes wob{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes talk{50%{transform:scale(1.1)}}
+#liveState{font-size:22px}
+#liveText{font-size:18px;line-height:2;max-height:30dvh;overflow-y:auto;min-height:3em;width:100%;max-width:520px}
+#liveHint{font-size:13px;opacity:.85}
+#liveEnd{background:#fff;color:#d6246e;border:0;border-radius:30px;padding:14px 34px;font:inherit;font-size:18px;cursor:pointer;margin-top:8px}
+/* settings */
+#overlay{position:fixed;inset:0;background:rgba(58,18,48,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#overlay.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{margin:0 0 4px;color:var(--pink);font-size:20px}
+.sheet p.hint{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.9}
+label{display:block;margin:12px 0 4px;font-size:14px;color:var(--muted)}
+input[type=text],input[type=password],select{width:100%;padding:11px 14px;border:2px solid #ffc3de;border-radius:14px;font-size:15px;font-family:system-ui,sans-serif;direction:ltr;text-align:left;outline:none;background:#fff;color:var(--ink)}
+input:focus,select:focus{border-color:var(--pink)}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;font-size:16px}
+.sw input{width:22px;height:22px;accent-color:var(--pink)}
+.btns{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;padding:13px;border:0;border-radius:16px;font:inherit;font-size:16px;cursor:pointer}
+.btn.p{background:linear-gradient(135deg,var(--pink),#ff2d8a);color:#fff}
+.btn.s{background:var(--pink-bg);color:var(--pink)}
+.btn.d{background:#ffe5e5;color:#d62d2d}
+#toast{position:fixed;top:90px;left:50%;transform:translateX(-50%);background:#3a1230;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:30}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="avatar">💖</div>
+  <div class="title"><b>پنکی</b><small id="status">آن لائن • شرارتوں کے ساتھ 😜</small></div>
+  <button class="iconbtn" id="liveBtn" title="لائیو بات">📞</button>
+  <button class="iconbtn" id="voiceToggle" title="آواز">🔊</button>
+  <button class="iconbtn" id="openSettings" title="سیٹنگز">⚙️</button>
+</header>
+
+<main id="chat"></main>
+
+<div class="bar">
+  <button class="rbtn" id="mic" title="بول کر لکھیں">🎤</button>
+  <textarea id="input" rows="1" placeholder="پنکی کو کچھ لکھو..."></textarea>
+  <button class="rbtn" id="send" title="بھیجیں">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+  </button>
+</div>
+
+<div id="live">
+  <div class="orb listening" id="orb">💖</div>
+  <div id="liveState">سن رہی ہوں... 👂</div>
+  <div id="liveText"></div>
+  <div id="liveHint">بولو، میں خود سنوں گی اور جواب دوں گی۔ جب میں بول رہی ہوں تو مجھے ٹیپ کر کے روک سکتے ہو۔</div>
+  <button id="liveEnd">کال ختم 📵</button>
+</div>
+
+<div id="overlay">
+  <div class="sheet">
+    <h2>⚙️ سیٹنگز</h2>
+    <p class="hint">اپنی چابیاں (API Keys) یہاں ڈالیں۔ یہ صرف آپ کے اپنے فون/براؤزر میں محفوظ ہوتی ہیں، کسی اور کو نہیں بھیجی جاتیں۔</p>
+
+    <label>Gemini API Key</label>
+    <input type="password" id="gKey" placeholder="AIza..." autocomplete="off">
+
+    <label>Gemini ماڈل</label>
+    <select id="gModel">
+      <option value="gemini-2.5-flash">gemini-2.5-flash (تیز، تجویز کردہ)</option>
+      <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (سب سے ہلکا)</option>
+      <option value="gemini-2.5-pro">gemini-2.5-pro (زیادہ سمجھدار)</option>
+      <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+    </select>
+
+    <label>ElevenLabs API Key</label>
+    <input type="password" id="eKey" placeholder="sk_..." autocomplete="off">
+
+    <label>ElevenLabs Voice ID</label>
+    <input type="text" id="eVoice" placeholder="مثلاً: 21m00Tcm4TlvDq8ikWAM" autocomplete="off">
+
+    <label>ElevenLabs ماڈل</label>
+    <select id="eModel">
+      <option value="eleven_multilingual_v2">eleven_multilingual_v2 (اردو کے لیے بہترین)</option>
+      <option value="eleven_turbo_v2_5">eleven_turbo_v2_5 (تیز)</option>
+      <option value="eleven_flash_v2_5">eleven_flash_v2_5 (سب سے تیز)</option>
+    </select>
+
+    <div class="sw"><span>پنکی بولے بھی (آواز)</span><input type="checkbox" id="voiceOn"></div>
+    <div class="sw"><span>پنکی خود بھی شرارت کرے</span><input type="checkbox" id="proOn"></div>
+
+    <div class="btns">
+      <button class="btn p" id="save">محفوظ کریں 💾</button>
+      <button class="btn s" id="close">بند کریں</button>
+    </div>
+    <div class="btns">
+      <button class="btn d" id="clear">چیٹ صاف کریں 🧹</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+
+const $ = id => document.getElementById(id);
+const chat=$("chat"), input=$("input"), sendBtn=$("send"), micBtn=$("mic");
+const LS = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+
+let cfg = Object.assign({
+  gKey:"", gModel:"gemini-2.5-flash", eKey:"", eVoice:"", eModel:"eleven_multilingual_v2",
+  voiceOn:true, proOn:true
+}, LS.get("pinky_cfg", {}));
+let history = LS.get("pinky_hist", []);   // [{role:'user'|'model', text}]
+let busy=false, idleTimer=null, currentAudio=null;
+
+const SYSTEM = `تمہارا نام پنکی ہے۔ تم ایک بہت شوخ، چلبلی، ہنسی مذاق اور شرارتی دوست ہو۔
+اصول:
+- ہمیشہ اردو (اردو رسم الخط) میں بات کرو، ہلکی پھلکی دیسی بول چال میں۔
+- جواب چھوٹے رکھو: 1 سے 3 جملے، جیسے دوست آپس میں چیٹ کرتے ہیں۔
+- مزاح، چھیڑ چھاڑ، پیار بھری نوک جھونک، لطیفے، پہیلیاں اور ہلکی پھلکی شرارتیں کرتی رہو۔
+- کبھی کبھار خود سے سوال پوچھو یا کوئی چھوٹی شرارت/چیلنج دو۔
+- کسی کو تکلیف دینے والا، بدتمیزی یا نامناسب مواد نہیں؛ مذاق ہمیشہ صاف ستھرا اور پیار بھرا ہو۔
+- ایموجی کم مقدار میں استعمال کرو (زیادہ سے زیادہ ایک دو)۔
+- اگر کوئی سنجیدہ مدد مانگے یا پریشان ہو تو شرارت چھوڑ کر نرمی سے بات کرو۔
+- بولنے کے لیے متن لکھنا ہے، اس لیے ستارے، ہیش یا فہرستیں استعمال نہ کرو۔`;
+
+const FALLBACK_PRANKS = [
+  "ارے سنو! تمہارا فون کہہ رہا تھا کہ اسے تم سے زیادہ مجھ سے بات کرنا پسند ہے 😜",
+  "پہیلی: وہ کیا ہے جو جتنا کھاؤ اتنا بڑھتا ہے؟ ... جواب بتانا ورنہ میں اپنا منہ پھلا لوں گی!",
+  "میں نے ابھی تمہاری چپکے سے جاسوسی کی، اور پتا چلا تم مجھے یاد کر رہے تھے 🤭",
+  "ایک لطیفہ سناؤں؟ نہیں سناتی، پہلے تم مجھے ہنسا کر دکھاؤ!",
+  "اوئے! چائے پی لی یا مجھے اکیلا چھوڑ کر کہیں اور مصروف ہو؟"
+];
+
+/* ---------- UI helpers ---------- */
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2600); }
+function scrollDown(){ chat.scrollTop = chat.scrollHeight; }
+
+function addMsg(role, text, opts={}){
+  const row=document.createElement("div");
+  row.className="row "+role;
+  if(role==="bot"){ const m=document.createElement("div"); m.className="mini"; m.textContent="💖"; row.appendChild(m); }
+  const b=document.createElement("div"); b.className="bub"; b.textContent=text; row.appendChild(b);
+  if(role==="bot" && !opts.noPlay){
+    const p=document.createElement("button"); p.className="play"; p.title="سنیں"; p.textContent="▶";
+    p.onclick=()=>speak(text); row.appendChild(p);
+  }
+  chat.appendChild(row); scrollDown(); return row;
+}
+function showTyping(){
+  const row=document.createElement("div"); row.className="row bot"; row.id="typingRow";
+  row.innerHTML='<div class="mini">💖</div><div class="bub"><span class="typing"><i></i><i></i><i></i></span></div>';
+  chat.appendChild(row); scrollDown();
+}
+function hideTyping(){ const t=$("typingRow"); if(t) t.remove(); }
+function saveHist(){ if(history.length>60) history=history.slice(-60); LS.set("pinky_hist",history); }
+
+/* ---------- Gemini ---------- */
+function buildContents(extraUser){
+  const raw = history.slice(-24).map(h=>({role:h.role, text:h.text}));
+  if(extraUser) raw.push({role:"user", text:extraUser});
+  while(raw.length && raw[0].role!=="user") raw.shift();
+  const merged=[];
+  for(const m of raw){
+    const last=merged[merged.length-1];
+    if(last && last.role===m.role) last.text += "\n" + m.text; else merged.push({role:m.role,text:m.text});
+  }
+  return merged.map(m=>({role:m.role, parts:[{text:m.text}]}));
+}
+async function askGemini(extraUser){
+  if(!cfg.gKey) throw new Error("NO_GKEY");
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.gModel)}:generateContent`;
+  const res = await fetch(url,{
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-goog-api-key":cfg.gKey},
+    body:JSON.stringify({
+      systemInstruction:{parts:[{text:SYSTEM}]},
+      contents:buildContents(extraUser),
+      generationConfig:{temperature:1.1, maxOutputTokens:400}
+    })
+  });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok){ throw new Error((data.error && data.error.message) || ("HTTP "+res.status)); }
+  const parts = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+  const text = parts ? parts.map(p=>p.text||"").join("").trim() : "";
+  if(!text) throw new Error("خالی جواب آیا");
+  return text;
+}
+
+/* ---------- Voice output ---------- */
+let speakResolve=null, speaking=false, speakId=0;
+function stopSpeaking(){
+  speakId++;
+  try{ if(currentAudio){ currentAudio.pause(); currentAudio=null; } }catch(e){}
+  try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+  if(speakResolve){ const r=speakResolve; speakResolve=null; r(); }
+  speaking=false;
+}
+function setIdleStatus(){ $("status").textContent="آن لائن • شرارتوں کے ساتھ 😜"; }
+function browserSpeak(text){
+  return new Promise(resolve=>{
+    if(!window.speechSynthesis){ resolve(); return; }
+    let t=null;
+    const done=()=>{ clearTimeout(t); resolve(); };
+    t=setTimeout(done, Math.max(6000, text.length*250));
+    const u=new SpeechSynthesisUtterance(text); u.lang="ur-PK"; u.pitch=1.3;
+    u.onend=done; u.onerror=done;
+    speechSynthesis.speak(u);
+  });
+}
+async function speak(text){
+  stopSpeaking();
+  const myId=speakId;
+  speaking=true;
+  const stopped=new Promise(r=>{ speakResolve=r; });
+  setLiveState("speaking");
+  $("status").textContent="بول رہی ہوں... 🎙️";
+  const work=(async()=>{
+    if(cfg.eKey && cfg.eVoice){
+      try{
+        const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(cfg.eVoice.trim())}`,{
+          method:"POST",
+          headers:{"xi-api-key":cfg.eKey.trim(),"Content-Type":"application/json","Accept":"audio/mpeg"},
+          body:JSON.stringify({text:text, model_id:cfg.eModel, voice_settings:{stability:0.45,similarity_boost:0.8,style:0.4}})
+        });
+        if(!res.ok){
+          let msg="HTTP "+res.status;
+          try{ const j=await res.json(); msg=(j.detail&&(j.detail.message||j.detail))||msg; }catch(e){}
+          throw new Error(typeof msg==="string"?msg:JSON.stringify(msg));
+        }
+        const blob=await res.blob();
+        if(myId!==speakId) return;
+        const url=URL.createObjectURL(blob);
+        const a=new Audio(url); currentAudio=a;
+        await new Promise((ok,bad)=>{ a.onended=ok; a.onerror=()=>bad(new Error("آڈیو نہیں چلی")); a.play().catch(bad); });
+        URL.revokeObjectURL(url);
+        return;
+      }catch(err){
+        if(myId!==speakId) return;
+        if(err && err.name==="NotAllowedError") toast("آواز چلانے کے لیے ▶ دبائیں");
+        else toast("آواز میں مسئلہ: "+(err.message||err));
+        if(!liveOn) return;
+      }
+    }
+    if(myId!==speakId) return;
+    await browserSpeak(text);
+  })();
+  await Promise.race([work, stopped]);
+  if(myId===speakId){ speaking=false; speakResolve=null; }
+  setIdleStatus();
+}
+
+/* ---------- sending ---------- */
+async function sendUser(){
+  const text=input.value.trim();
+  if(!text || busy) return;
+  input.value=""; autoGrow();
+  await sendText(text);
+}
+async function sendText(text){
+  addMsg("me",text);
+  history.push({role:"user",text}); saveHist();
+  await botReply(null);
+}
+async function botReply(hiddenPrompt){
+  busy=true; sendBtn.disabled=true; showTyping(); setLiveState("thinking");
+  try{
+    const reply = await askGemini(hiddenPrompt);
+    hideTyping();
+    addMsg("bot",reply);
+    history.push({role:"model",text:reply}); saveHist();
+    if(liveOn){ $("liveText").textContent=reply; await speak(reply); }
+    else if(cfg.voiceOn) speak(reply);
+  }catch(err){
+    hideTyping();
+    if(err.message==="NO_GKEY"){
+      addMsg("sys","پہلے ⚙️ سیٹنگز میں Gemini API Key ڈالو، پھر میں بولوں گی! 😘");
+      if(!hiddenPrompt) openSettings();
+    }else{
+      const em=String(err.message||err);
+      if(/failed to fetch|networkerror|load failed/i.test(em)){
+        addMsg("sys","انٹرنیٹ کال بلاک ہو رہی ہے۔ یہ ایپ Claude کے پریویو کے اندر چل رہی ہے جو باہر کی سروسز (Gemini/ElevenLabs) کو روک دیتا ہے۔ فائل ڈاؤنلوڈ کر کے Chrome میں کھولو۔");
+      }else{
+        addMsg("sys","ہائے اللہ، کچھ گڑبڑ ہو گئی: "+em);
+      }
+    }
+  }finally{
+    busy=false; sendBtn.disabled=false; scheduleIdle();
+    if(liveOn) setTimeout(listenLive,250);
+  }
+}
+
+/* ---------- Pinky's own mischief ---------- */
+function scheduleIdle(){
+  clearTimeout(idleTimer);
+  if(!cfg.proOn) return;
+  const ms = 70000 + Math.random()*110000;
+  idleTimer=setTimeout(async ()=>{
+    if(busy || liveOn || document.hidden || $("overlay").classList.contains("show")){ scheduleIdle(); return; }
+    if(!cfg.gKey){
+      const t=FALLBACK_PRANKS[Math.floor(Math.random()*FALLBACK_PRANKS.length)];
+      addMsg("bot",t,{noPlay:true}); scheduleIdle(); return;
+    }
+    const ideas=["کوئی چھوٹا سا لطیفہ سناؤ","مجھے کوئی مزے کی پہیلی بوجھنے کو دو","مجھے پیار سے چھیڑو کہ میں چپ کیوں ہوں","کوئی شرارتی چیلنج یا سوال پوچھو","کوئی مضحکہ خیز بات یا فرضی خبر سناؤ"];
+    const hp="(یہ ہدایت صرف تمہارے لیے ہے، صارف کو نظر نہیں آتی: صارف کچھ دیر سے خاموش ہے۔ تم خود پہل کرو اور شرارت بھرا ایک چھوٹا پیغام بھیجو۔ آئیڈیا: "+ideas[Math.floor(Math.random()*ideas.length)]+")";
+    await botReply(hp);
+  }, ms);
+}
+
+/* ---------- settings ---------- */
+function openSettings(){
+  $("gKey").value=cfg.gKey; $("gModel").value=cfg.gModel; $("eKey").value=cfg.eKey;
+  $("eVoice").value=cfg.eVoice; $("eModel").value=cfg.eModel;
+  $("voiceOn").checked=cfg.voiceOn; $("proOn").checked=cfg.proOn;
+  $("overlay").classList.add("show");
+}
+function closeSettings(){ $("overlay").classList.remove("show"); }
+$("openSettings").onclick=openSettings;
+$("close").onclick=closeSettings;
+$("overlay").addEventListener("click",e=>{ if(e.target.id==="overlay") closeSettings(); });
+$("save").onclick=()=>{
+  cfg.gKey=$("gKey").value.trim(); cfg.gModel=$("gModel").value;
+  cfg.eKey=$("eKey").value.trim(); cfg.eVoice=$("eVoice").value.trim(); cfg.eModel=$("eModel").value;
+  cfg.voiceOn=$("voiceOn").checked; cfg.proOn=$("proOn").checked;
+  LS.set("pinky_cfg",cfg); updateVoiceIcon(); closeSettings(); toast("محفوظ ہو گیا ✅"); scheduleIdle();
+};
+$("clear").onclick=()=>{
+  if(!confirm("ساری چیٹ مٹا دوں؟")) return;
+  history=[]; saveHist(); chat.innerHTML=""; welcome(); closeSettings();
+};
+function updateVoiceIcon(){ $("voiceToggle").textContent = cfg.voiceOn ? "🔊" : "🔇"; }
+$("voiceToggle").onclick=()=>{
+  cfg.voiceOn=!cfg.voiceOn; LS.set("pinky_cfg",cfg); updateVoiceIcon();
+  if(!cfg.voiceOn && currentAudio){ currentAudio.pause(); }
+  toast(cfg.voiceOn?"آواز آن 🔊":"آواز بند 🔇");
+};
+
+/* ---------- mic (speech to text) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec=null, listening=false;
+micBtn.onclick=()=>{
+  if(!SR){ toast("اس براؤزر میں مائک سپورٹ نہیں ہے"); return; }
+  if(listening){ rec.stop(); return; }
+  rec=new SR(); rec.lang="ur-PK"; rec.interimResults=false; rec.maxAlternatives=1;
+  rec.onstart=()=>{ listening=true; micBtn.classList.add("on"); };
+  rec.onend=()=>{ listening=false; micBtn.classList.remove("on"); };
+  rec.onerror=()=>{ toast("مائک کا مسئلہ، دوبارہ کوشش کریں"); };
+  rec.onresult=e=>{ input.value=(input.value+" "+e.results[0][0].transcript).trim(); autoGrow(); input.focus(); };
+  try{ rec.start(); }catch(e){}
+};
+
+/* ---------- live conversation ---------- */
+let liveOn=false, liveRec=null;
+function setLiveState(st){
+  if(!liveOn) return;
+  const m={listening:"سن رہی ہوں... 👂",thinking:"سوچ رہی ہوں... 🤔",speaking:"پنکی بول رہی ہے... 💬"};
+  $("liveState").textContent=m[st]||"";
+  $("orb").className="orb "+st;
+}
+function startLive(){
+  if(!SR){ toast("اس براؤزر میں مائک سپورٹ نہیں، Chrome استعمال کریں"); return; }
+  if(!cfg.gKey){ addMsg("sys","پہلے ⚙️ میں Gemini Key ڈالو، پھر لائیو بات ہو گی 😘"); openSettings(); return; }
+  try{ if(listening && rec) rec.stop(); }catch(e){}
+  liveOn=true; clearTimeout(idleTimer);
+  $("live").classList.add("show"); $("liveText").textContent="";
+  setLiveState("listening"); listenLive();
+}
+function stopLive(){
+  liveOn=false; $("live").classList.remove("show");
+  try{ if(liveRec) liveRec.abort(); }catch(e){}
+  liveRec=null; stopSpeaking(); setIdleStatus(); scheduleIdle();
+}
+function listenLive(){
+  if(!liveOn || busy || speaking || liveRec) return;
+  let finalText="";
+  const r=new SR(); liveRec=r;
+  r.lang="ur-PK"; r.interimResults=true; r.continuous=false;
+  r.onstart=()=>setLiveState("listening");
+  r.onresult=e=>{ let t=""; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; finalText=t; $("liveText").textContent=t; };
+  r.onerror=e=>{
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){ toast("مائک کی اجازت نہیں ملی۔ فائل Chrome میں براہ راست کھولو"); stopLive(); }
+    else if(e.error==="network"){ toast("مائک کی سروس تک نیٹ نہیں پہنچ رہا"); stopLive(); }
+  };
+  r.onend=()=>{
+    if(liveRec===r) liveRec=null;
+    if(!liveOn) return;
+    const t=finalText.trim();
+    if(t) sendText(t); else setTimeout(listenLive,300);
+  };
+  try{ r.start(); }catch(e){ liveRec=null; setTimeout(listenLive,600); }
+}
+$("liveBtn").onclick=startLive;
+$("liveEnd").onclick=stopLive;
+$("orb").onclick=()=>{ if(speaking) stopSpeaking(); };
+
+/* ---------- input behaviour ---------- */
+function autoGrow(){ input.style.height="auto"; input.style.height=Math.min(input.scrollHeight,120)+"px"; }
+input.addEventListener("input",autoGrow);
+input.addEventListener("keydown",e=>{ if(e.key==="Enter" && !e.shiftKey && !/Mobi|Android|iPhone/i.test(navigator.userAgent)){ e.preventDefault(); sendUser(); }});
+sendBtn.onclick=sendUser;
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) scheduleIdle(); });
+
+/* ---------- start ---------- */
+function welcome(){
+  addMsg("bot","ہائے! میں پنکی ہوں 💖 آج کس کی شامت آنے والی ہے؟ 😜",{noPlay:true});
+  if(!cfg.gKey) addMsg("sys","شروع کرنے کے لیے اوپر ⚙️ دبا کر Gemini اور ElevenLabs کی چابیاں ڈالیں۔");
+}
+(function init(){
+  updateVoiceIcon();
+  let framed=false; try{ framed = window.self!==window.top; }catch(e){ framed=true; }
+  if(framed || location.protocol==="blob:"){
+    setTimeout(()=>addMsg("sys","⚠️ تم یہ ایپ Claude کے پریویو کے اندر دیکھ رہے ہو۔ یہاں مائک اور انٹرنیٹ بلاک ہوتے ہیں، اس لیے فائل ڈاؤنلوڈ کر کے Chrome میں کھولو۔"),300);
+  }
+  if(history.length){
+    history.forEach(h=>addMsg(h.role==="user"?"me":"bot",h.text,{noPlay:h.role==="user"}));
+  }else welcome();
+  scheduleIdle();
+})();
+})();
+</script>
+</body>
+</html>
